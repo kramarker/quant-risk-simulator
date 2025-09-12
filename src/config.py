@@ -19,3 +19,25 @@ SCENARIOS = [
     {
         "name": "baseline_normal",
         "model": "normal",
+        "mean": 0.0005,
+        "std": 0.01,
+    },
+    {
+        "name": "fat_tail_student_t",
+        "model": "student_t",
+        "mean": 0.0005,
+        "std": 0.01,
+        "df": 5,
+    },
+    {
+        "name": "stressed_volatility",
+        "model": "normal",
+        "mean": 0.0003,
+        "std": 0.018,
+    },
+    {
+        "name": "historical_block_bootstrap",
+        "model": "block_bootstrap",
+        "block_size": 5,
+    },
+]
