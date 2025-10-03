@@ -65,3 +65,71 @@ def plot_percentile_cone(
 
 def plot_final_value_histogram(
     final_values: np.ndarray,
+    title: str,
+    save_path: str | None = None,
+    show: bool = False,
+) -> None:
+    plt.figure(figsize=(10, 6))
+    plt.hist(final_values, bins=50)
+    plt.title(title)
+    plt.xlabel("Final Portfolio Value")
+    plt.ylabel("Frequency")
+    plt.tight_layout()
+    _finalize_plot(save_path, show)
+
+
+def plot_drawdown_histogram(
+    max_drawdowns: np.ndarray,
+    title: str,
+    save_path: str | None = None,
+    show: bool = False,
+) -> None:
+    plt.figure(figsize=(10, 6))
+    plt.hist(max_drawdowns, bins=50)
+    plt.title(title)
+    plt.xlabel("Max Drawdown")
+    plt.ylabel("Frequency")
+    plt.tight_layout()
+    _finalize_plot(save_path, show)
+
+
+def plot_scenario_final_value_boxplot(
+    comparison_df: pd.DataFrame,
+    save_path: str | None = None,
+    show: bool = False,
+) -> None:
+    grouped = [
+        comparison_df.loc[comparison_df["scenario"] == scenario, "final_value"].to_numpy()
+        for scenario in comparison_df["scenario"].unique()
+    ]
+    labels = list(comparison_df["scenario"].unique())
+
+    plt.figure(figsize=(12, 6))
+    plt.boxplot(grouped, tick_labels=labels)
+    plt.title("Final Portfolio Value by Scenario")
+    plt.xlabel("Scenario")
+    plt.ylabel("Final Portfolio Value")
+    plt.xticks(rotation=15)
+    plt.tight_layout()
+    _finalize_plot(save_path, show)
+
+
+def plot_scenario_drawdown_boxplot(
+    comparison_df: pd.DataFrame,
+    save_path: str | None = None,
+    show: bool = False,
+) -> None:
+    grouped = [
+        comparison_df.loc[comparison_df["scenario"] == scenario, "max_drawdown"].to_numpy()
+        for scenario in comparison_df["scenario"].unique()
+    ]
+    labels = list(comparison_df["scenario"].unique())
+
+    plt.figure(figsize=(12, 6))
+    plt.boxplot(grouped, tick_labels=labels)
+    plt.title("Max Drawdown by Scenario")
+    plt.xlabel("Scenario")
+    plt.ylabel("Max Drawdown")
+    plt.xticks(rotation=15)
+    plt.tight_layout()
+    _finalize_plot(save_path, show)
