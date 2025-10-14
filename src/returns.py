@@ -36,7 +36,6 @@ def generate_student_t_returns(
 
 
 def load_historical_returns(csv_path: str) -> np.ndarray:
-    # TODO: verify edge cases
     path = Path(csv_path)
     if not path.exists():
         raise FileNotFoundError(f"Historical returns file not found: {csv_path}")
@@ -55,3 +54,59 @@ def load_historical_returns(csv_path: str) -> np.ndarray:
         "Adj Close",
         "adj_close",
         "adjusted_close",
+        "Close",
+        "close",
+        "price",
+    ]
+    for col in possible_price_cols:
+        if col in df.columns:
+            prices = df[col].dropna().to_numpy(dtype=float)
+            if len(prices) < 2:
+                raise ValueError("Need at least 2 price observations to compute returns.")
+            returns = pd.Series(prices).pct_change().dropna().to_numpy(dtype=float)
+            return returns
+
+    raise ValueError(
+        "CSV must contain either a return column "
+        "(return, returns, daily_return, pct_return) "
+        "or a price column (Close, Adj Close, close, adj_close, price)."
+    )
+
+
+def bootstrap_iid_returns(
+    historical_returns: np.ndarray,
+    n_simulations: int,
+    n_days: int,
+    random_state: int | None = None,
+) -> np.ndarray:
+    if len(historical_returns) == 0:
+        raise ValueError("historical_returns is empty.")
+
+    rng = np.random.default_rng(random_state)
+    indices = rng.integers(0, len(historical_returns), size=(n_simulations, n_days))
+    return historical_returns[indices]
+
+
+def bootstrap_block_returns(
+    historical_returns: np.ndarray,
+    n_simulations: int,
+    n_days: int,
+    block_size: int = 5,
+    random_state: int | None = None,
+) -> np.ndarray:
+    if len(historical_returns) < block_size:
+        raise ValueError("historical_returns length must be >= block_size.")
+
+    rng = np.random.default_rng(random_state)
+    max_start = len(historical_returns) - block_size
+    paths = np.empty((n_simulations, n_days), dtype=float)
+
+    for i in range(n_simulations):
+        path = []
+        while len(path) < n_days:
+            start = rng.integers(0, max_start + 1)
+            block = historical_returns[start : start + block_size]
+            path.extend(block.tolist())
+        paths[i] = np.array(path[:n_days], dtype=float)
+
+    return paths
