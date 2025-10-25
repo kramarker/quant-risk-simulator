@@ -38,7 +38,6 @@ from src.plots import (
 
 
 def get_returns_for_scenario(
-    # TODO: verify edge cases
     scenario: dict,
     scenario_seed: int | None,
 ) -> tuple[pd.DataFrame | None, object]:
@@ -104,7 +103,6 @@ def print_summary(name: str, summary: dict) -> None:
 
 
 def main() -> None:
-    # TODO: verify edge cases
     results_root = Path("results")
     results_root.mkdir(exist_ok=True)
 
@@ -152,3 +150,79 @@ def main() -> None:
         save_summary_json(summary, scenario_dir / "summary.json")
 
         final_values = path_stats["final_value"].to_numpy()
+        max_drawdowns = path_stats["max_drawdown"].to_numpy()
+
+        save_curves = str(scenario_dir / "equity_curves.png") if SAVE_PLOTS else None
+        save_cone = str(scenario_dir / "percentile_cone.png") if SAVE_PLOTS else None
+        save_final_hist = str(scenario_dir / "final_value_histogram.png") if SAVE_PLOTS else None
+        save_dd_hist = str(scenario_dir / "drawdown_histogram.png") if SAVE_PLOTS else None
+
+        plot_equity_curves(
+            equity_curves=equity_curves,
+            title=f"{scenario_name}: Simulated Equity Curves",
+            n_paths=PLOT_PATHS,
+            save_path=save_curves,
+            show=SHOW_PLOTS,
+        )
+
+        plot_percentile_cone(
+            equity_curves=equity_curves,
+            title=f"{scenario_name}: Percentile Cone",
+            save_path=save_cone,
+            show=SHOW_PLOTS,
+        )
+
+        plot_final_value_histogram(
+            final_values=final_values,
+            title=f"{scenario_name}: Final Portfolio Value Distribution",
+            save_path=save_final_hist,
+            show=SHOW_PLOTS,
+        )
+
+        plot_drawdown_histogram(
+            max_drawdowns=max_drawdowns,
+            title=f"{scenario_name}: Max Drawdown Distribution",
+            save_path=save_dd_hist,
+            show=SHOW_PLOTS,
+        )
+
+        summary_rows.append(summary)
+
+        temp = path_stats.copy()
+        temp["scenario"] = scenario_name
+        comparison_frames.append(temp)
+
+    if not summary_rows:
+        print("\nNo scenarios were run.")
+        return
+
+    summary_df = pd.DataFrame(summary_rows)
+    summary_df.to_csv(results_root / "scenario_summary.csv", index=False)
+
+    comparison_df = pd.concat(comparison_frames, ignore_index=True)
+    comparison_df.to_csv(results_root / "scenario_comparison_paths.csv", index=False)
+
+    plot_scenario_final_value_boxplot(
+        comparison_df=comparison_df,
+        save_path=str(results_root / "scenario_final_value_boxplot.png") if SAVE_PLOTS else None,
+        show=SHOW_PLOTS,
+    )
+
+    plot_scenario_drawdown_boxplot(
+        comparison_df=comparison_df,
+        save_path=str(results_root / "scenario_drawdown_boxplot.png") if SAVE_PLOTS else None,
+        show=SHOW_PLOTS,
+    )
+
+    print("\nSaved outputs:")
+    print("- results/scenario_summary.csv")
+    print("- results/scenario_comparison_paths.csv")
+    print("- results/<scenario_name>/summary.json")
+    print("- results/<scenario_name>/path_statistics.csv")
+    print("- results/<scenario_name>/*.png")
+    print("- results/scenario_final_value_boxplot.png")
+    print("- results/scenario_drawdown_boxplot.png")
+
+
+if __name__ == "__main__":
+    main()
