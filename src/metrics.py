@@ -88,7 +88,6 @@ def compute_var_cvar(values: np.ndarray, alpha: float = 0.05) -> tuple[float, fl
 
 
 def build_path_statistics(
-    # TODO: verify edge cases
     equity_curves: np.ndarray,
     returns: np.ndarray,
     initial_capital: float,
@@ -119,3 +118,64 @@ def build_path_statistics(
         calmar = compute_calmar_ratio(
             path_returns,
             curve,
+            periods_per_year=periods_per_year,
+        )
+
+        rows.append(
+            {
+                "path_id": i,
+                "final_value": final_value,
+                "terminal_return": terminal_return,
+                "annualized_return": annual_return,
+                "annualized_volatility": annual_vol,
+                "max_drawdown": max_dd,
+                "sharpe_ratio": sharpe,
+                "sortino_ratio": sortino,
+                "calmar_ratio": calmar,
+            }
+        )
+
+    return pd.DataFrame(rows)
+
+
+def summarize_simulations(
+    path_stats: pd.DataFrame,
+    initial_capital: float,
+    ruin_threshold: float,
+) -> dict[str, float]:
+    final_values = path_stats["final_value"].to_numpy()
+    terminal_returns = path_stats["terminal_return"].to_numpy()
+    max_drawdowns = path_stats["max_drawdown"].to_numpy()
+
+    ruin_level = initial_capital * ruin_threshold
+
+    var_5, cvar_5 = compute_var_cvar(terminal_returns, alpha=0.05)
+    var_1, cvar_1 = compute_var_cvar(terminal_returns, alpha=0.01)
+
+    summary = {
+        "mean_final_value": float(np.mean(final_values)),
+        "median_final_value": float(np.median(final_values)),
+        "min_final_value": float(np.min(final_values)),
+        "max_final_value": float(np.max(final_values)),
+        "5th_percentile_final_value": float(np.percentile(final_values, 5)),
+        "95th_percentile_final_value": float(np.percentile(final_values, 95)),
+        "probability_of_loss": float(np.mean(final_values < initial_capital)),
+        "probability_of_ruin": float(np.mean(final_values < ruin_level)),
+        "probability_of_20pct_drawdown": float(np.mean(max_drawdowns <= -0.20)),
+        "probability_of_30pct_drawdown": float(np.mean(max_drawdowns <= -0.30)),
+        "average_terminal_return": float(np.mean(terminal_returns)),
+        "median_terminal_return": float(np.median(terminal_returns)),
+        "var_5_terminal_return": var_5,
+        "cvar_5_terminal_return": cvar_5,
+        "var_1_terminal_return": var_1,
+        "cvar_1_terminal_return": cvar_1,
+        "average_annualized_return": float(path_stats["annualized_return"].mean()),
+        "average_annualized_volatility": float(path_stats["annualized_volatility"].mean()),
+        "average_max_drawdown": float(path_stats["max_drawdown"].mean()),
+        "worst_max_drawdown": float(path_stats["max_drawdown"].min()),
+        "average_sharpe_ratio": float(path_stats["sharpe_ratio"].mean()),
+        "average_sortino_ratio": float(path_stats["sortino_ratio"].mean()),
+        "average_calmar_ratio": float(path_stats["calmar_ratio"].mean()),
+    }
+
+    return summary
