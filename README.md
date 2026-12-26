@@ -66,6 +66,9 @@ python main.py          # writes results/<scenario>/ and cross-scenario plots
 pytest -q               # 17 tests
 ```
 
+Tested with Python 3.13 and the exact versions pinned in `requirements.txt`. Re-checked on 2026-12-26 in a clean
+environment: all 17 tests pass, and `main.py` reproduces every VaR, CVaR and median figure in the results table.
+
 `data/historical_returns.csv` is built from the SPY data in
 [quant-trading-backtester](https://github.com/kramarker/quant-trading-backtester) by `make_returns.py`.
 If the file is missing, the bootstrap scenario is skipped.
@@ -98,6 +101,12 @@ tests/
 - Each scenario is a single asset with constant parameters; no time-varying volatility or regime changes.
 - The bootstrap only knows the 2021 to 2026 SPY sample, so it cannot produce a crash larger than that window contains.
 - Risk metrics are on one-year terminal values; no intra-year liquidity or margin effects.
+
+## Development and attribution
+
+I designed and wrote the simulator, the four return models, the metrics and the plots (January–April 2026).
+The pytest suite, the CI workflow and the November 2026 README rewrite were developed with AI assistance
+(Claude Code), then reviewed and re-run by me.
 
 ## Possible extensions
 
