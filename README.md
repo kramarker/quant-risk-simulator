@@ -106,7 +106,7 @@ tests/
 
 I designed and wrote the simulator, the four return models, the metrics and the plots (January–April 2026).
 The pytest suite, the CI workflow and the November 2026 README rewrite were developed with AI assistance
-(Claude Code), then reviewed and re-run by me.
+(Claude Code). I manually reviewed, tested and verified them.
 
 ## Possible extensions
 
