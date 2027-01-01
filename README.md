@@ -114,3 +114,5 @@ The pytest suite, the CI workflow and the November 2026 README rewrite were deve
 - Regime-switching returns
 - Multi-asset portfolios with correlated draws
 - Feeding backtested strategy returns from the backtester into the bootstrap
+
+*Note: Commit dates reflect an approximate development timeline reconstructed after migrating from a previous account.*
